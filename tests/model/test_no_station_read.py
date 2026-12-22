@@ -17,6 +17,7 @@ import pytest
 
 from wetterdienst import Settings
 from wetterdienst.io.compact import warning_text
+from wetterdienst.metadata.period import Period
 from wetterdienst.model.listing_gap import ListingGap
 from wetterdienst.model.result import StationsFilter, StationsResult
 from wetterdienst.model.station_window import station_ids_read
@@ -189,6 +190,17 @@ def test_an_empty_selection_says_it_holds_no_station(
         f"{why}. The request did not fail."
     )
     assert "stations" not in warning
+
+
+def test_an_empty_listing_names_the_periods_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A dataset that publishes none of the periods reads its newest (GH-4976): the warning names that one."""
+    request = _dwd()
+    # a window wholly after local midnight reaches `now` alone, which `daily/climate_summary` does not publish
+    request.periods = {Period.NOW}
+
+    (warning,) = _walk(request, _frame([]), StationsFilter.ALL, monkeypatch)
+
+    assert "lists no station for the requested parameters in the periods recent." in warning["message"]
 
 
 def test_a_name_that_only_a_closed_station_has_does_not_say_no_station_matches(monkeypatch: pytest.MonkeyPatch) -> None:
