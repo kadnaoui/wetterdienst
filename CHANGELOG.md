@@ -81,6 +81,9 @@ Types of changes:
   nothing, so a station asked for by id was unknown; it now falls back to its newest release, as
   it does asked alone, and the `periods` of the response metadata name what was read. Periods named
   in `periods=` are not widened (GH-4976)
+- The warning that a network lists no station for the requested parameters names the periods the
+  request read, as the response metadata does, and not `request.periods`, which a dataset that falls
+  back to its newest release does not read (GH-4990)
 - A REST request whose client has left (a closed connection, or the app's proxy that aborts its
   request) no longer keeps its place under `WD_RESTAPI_MAX_CONCURRENT` and its rows of the budget
   until its work is done: the server hears the client leave while the request reads, waits or is
